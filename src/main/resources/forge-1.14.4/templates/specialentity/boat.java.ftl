@@ -66,9 +66,9 @@ public class ${JavaModName}Boat extends BoatEntity {
 			<#list boatsWithTickEvent as entity>
 			if (getModType() == Type.${entity.getModElement().getRegistryNameUpper()}) {
 			<@procedureCode entity.onTickUpdate, {
-				"x": "this.getPosX()",
-				"y": "this.getPosY()",
-				"z": "this.getPosZ()",
+				"x": "this.posX",
+				"y": "this.posY",
+				"z": "this.posZ",
 				"entity": "this",
 				"world": "this.world"
 			}/>
@@ -83,9 +83,9 @@ public class ${JavaModName}Boat extends BoatEntity {
 			<#list boatsWithCollidesEvent as entity>
 			if (getModType() == Type.${entity.getModElement().getRegistryNameUpper()}) {
             <@procedureCode entity.onPlayerCollidesWith, {
-				"x": "this.getPosX()",
-				"y": "this.getPosY()",
-				"z": "this.getPosZ()",
+				"x": "this.posX",
+				"y": "this.posY",
+				"z": "this.posZ",
                 "entity": "this",
                 "sourceentity": "sourceentity",
                 "world": "this.world"

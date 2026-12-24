@@ -127,6 +127,7 @@ public class ${name}Enchantment extends Enchantment {
 	@Override public boolean isCurse() {
 		return true;
 	}
+	</#if>
 
     <#if effectblocks?size != 0>
 		<#if data.effectsxml?contains('ench_component_mob_experience')>
