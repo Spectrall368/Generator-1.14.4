@@ -51,7 +51,7 @@ public class ${JavaModName}SkyboxRenderer {
 		</#if>
 	</#list>
 
-	public static void renderSky(MatrixStack posestack, float partialTick) {
+	public static void renderSky(float partialTick) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		TextureManager textureManager = mc.getTextureManager();
@@ -59,54 +59,52 @@ public class ${JavaModName}SkyboxRenderer {
 			<#if dimension.enableCustomSkyboxTextures || dimension.enableCustomSunMoonTextures>
 				if (mc.player.dimension == ${dimension.getModElement().getRegistryNameUpper()}) {
 					<#if dimension.enableCustomSkyboxTextures>
-						renderCustomSkybox(posestack, textureManager, ${dimension.getModElement().getRegistryNameUpper()}_SKYBOX);
+						renderCustomSkybox(textureManager, ${dimension.getModElement().getRegistryNameUpper()}_SKYBOX);
 					</#if>
 					<#if dimension.enableCustomSunMoonTextures>
-						renderCustomSun(posestack, partialTick, mc.player.world, textureManager, ${dimension.getModElement().getRegistryNameUpper()}_SUN);
-						renderCustomMoon(posestack, partialTick, mc.player.world, textureManager, ${dimension.getModElement().getRegistryNameUpper()}_MOON);
+						renderCustomSun(partialTick, mc.player.world, textureManager, ${dimension.getModElement().getRegistryNameUpper()}_SUN);
+						renderCustomMoon(partialTick, mc.player.world, textureManager, ${dimension.getModElement().getRegistryNameUpper()}_MOON);
 					</#if>
 				}
 			</#if>
 		</#list>
 	}
 
-	public static void renderCustomSun(MatrixStack posestack, float partialTick, World level, TextureManager textureManager, ResourceLocation texture) {
-		posestack.push();
+	public static void renderCustomSun(float partialTick, World level, TextureManager textureManager, ResourceLocation texture) {
+		GlStateManager.pushMatrix();
 		GlStateManager.enableBlend();
-		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+		GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		GlStateManager.depthMask(false);
 		float f11 = 1.0F - level.getRainStrength(partialTick);
-		RenderSystem.color4f(1, 1, 1, f11);
-		posestack.rotate(Vector3f.YP.rotationDegrees(-90.0F));
-		posestack.rotate(Vector3f.XP.rotationDegrees(level.getCelestialAngle(partialTick) * 360.0F));
-		Matrix4f matrix4f1 = posestack.getLast().getMatrix();
+		GlStateManager.color4f(1, 1, 1, f11);
+		GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+		GlStateManager.rotatef(level.getCelestialAngle(partialTick) * 360.0F, 1.0F, 0.0F, 0.0F);
 		float f12 = 30.0F;
 		textureManager.bindTexture(texture);
-		BufferBuilder bufferbuilder = Tessellator.getInstance().getBuffer();
+		Tessellator tessellator = Tessellator.getInstance();
+		BufferBuilder bufferbuilder = tessellator.getInstance().getBuffer();
 		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
-		bufferbuilder.pos(matrix4f1, -f12, 100.0F, -f12).tex(0.0F, 0.0F).endVertex();
-		bufferbuilder.pos(matrix4f1, f12, 100.0F, -f12).tex(1.0F, 0.0F).endVertex();
-		bufferbuilder.pos(matrix4f1, f12, 100.0F, f12).tex(1.0F, 1.0F).endVertex();
-		bufferbuilder.pos(matrix4f1, -f12, 100.0F, f12).tex(0.0F, 1.0F).endVertex();
-		bufferbuilder.finishDrawing();
-		WorldVertexBufferUploader.draw(bufferbuilder);
-		RenderSystem.color4f(1, 1, 1, 1);
+		bufferbuilder.pos(-f12, 100.0F, -f12).tex(0.0F, 0.0F).endVertex();
+		bufferbuilder.pos(f12, 100.0F, -f12).tex(1.0F, 0.0F).endVertex();
+		bufferbuilder.pos(f12, 100.0F, f12).tex(1.0F, 1.0F).endVertex();
+		bufferbuilder.pos(-f12, 100.0F, f12).tex(0.0F, 1.0F).endVertex();
+		tessellator.draw();
+		GlStateManager.color4f(1, 1, 1, 1);
 		GlStateManager.disableBlend();
-		RenderSystem.defaultBlendFunc();
+		GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		GlStateManager.depthMask(true);
-		posestack.pop();
+		GlStateManager.popMatrix();
 	}
 
-	public static void renderCustomMoon(MatrixStack posestack, float partialTick, World level, TextureManager textureManager, ResourceLocation texture) {
-		posestack.push();
+	public static void renderCustomMoon(float partialTick, World level, TextureManager textureManager, ResourceLocation texture) {
+		GlStateManager.pushMatrix();
 		GlStateManager.enableBlend();
-		RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+		GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		GlStateManager.depthMask(false);
 		float f11 = 1.0F - level.getRainStrength(partialTick);
-		RenderSystem.color4f(1, 1, 1, f11);
-		posestack.rotate(Vector3f.YP.rotationDegrees(-90.0F));
-		posestack.rotate(Vector3f.XP.rotationDegrees(level.getCelestialAngle(partialTick) * 360.0F));
-		Matrix4f matrix4f1 = posestack.getLast().getMatrix();
+		GlStateManager.color4f(1, 1, 1, f11);
+		GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+		GlStateManager.rotatef(level.getCelestialAngle(partialTick) * 360.0F, 1.0F, 0.0F, 0.0F);
 		float f12 = 20.0F;
 		textureManager.bindTexture(texture);
 		int k = level.getMoonPhase();
@@ -116,54 +114,52 @@ public class ${JavaModName}SkyboxRenderer {
 		float f14 = (float)(i1) / 2.0F;
 		float f15 = (float)(l + 1) / 4.0F;
 		float f16 = (float)(i1 + 1) / 2.0F;
-		BufferBuilder bufferbuilder = Tessellator.getInstance().getBuffer();
+		Tessellator tessellator = Tessellator.getInstance();
+		BufferBuilder bufferbuilder = tessellator.getInstance().getBuffer();
 		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
-		bufferbuilder.pos(matrix4f1, -f12, -100.0F, f12).tex(f15, f16).endVertex();
-		bufferbuilder.pos(matrix4f1, f12, -100.0F, f12).tex(f13, f16).endVertex();
-		bufferbuilder.pos(matrix4f1, f12, -100.0F, -f12).tex(f13, f14).endVertex();
-		bufferbuilder.pos(matrix4f1, -f12, -100.0F, -f12).tex(f15, f14).endVertex();
-		bufferbuilder.finishDrawing();
-		WorldVertexBufferUploader.draw(bufferbuilder);
-		RenderSystem.color4f(1, 1, 1, 1);
+		bufferbuilder.pos(-f12, -100.0F, f12).tex(f15, f16).endVertex();
+		bufferbuilder.pos(f12, -100.0F, f12).tex(f13, f16).endVertex();
+		bufferbuilder.pos(f12, -100.0F, -f12).tex(f13, f14).endVertex();
+		bufferbuilder.pos(-f12, -100.0F, -f12).tex(f15, f14).endVertex();
+		tessellator.draw();
+		GlStateManager.color4f(1, 1, 1, 1);
 		GlStateManager.disableBlend();
-		RenderSystem.defaultBlendFunc();
+		GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		GlStateManager.depthMask(true);
-		posestack.pop();
+		GlStateManager.popMatrix();
 	}
 
-	public static void renderCustomSkybox(MatrixStack poseStack, TextureManager textureManager, ResourceLocation texture) {
-		poseStack.push();
+	public static void renderCustomSkybox(TextureManager textureManager, ResourceLocation texture) {
+		GlStateManager.pushMatrix();
 		GlStateManager.enableBlend();
-		RenderSystem.defaultBlendFunc();
+		GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 		GlStateManager.depthMask(false);
 		textureManager.bindTexture(texture);
-		RenderSystem.color4f(1, 1, 1, 1);
+		GlStateManager.color4f(1, 1, 1, 1);
 		Tessellator tesselator = Tessellator.getInstance();
 		float distance = 100.0F;
 		float size = 100.0F;
-		renderSkyboxQuad(poseStack, tesselator, -size, distance, -size, 1.0F / 4.0F, 1.0F / 3.0F, size, distance, -size, 2.0F / 4.0F, 1.0F / 3.0F, size, distance, size, 2.0F / 4.0F, 0.0F, -size, distance, size, 1.0F / 4.0F, 0.0F);
-		renderSkyboxQuad(poseStack, tesselator, -size, -distance, -size, 1.0F / 4.0F, 2.0F / 3.0F, -size, -distance, size, 1.0F / 4.0F, 3.0F / 3.0F, size, -distance, size, 2.0F / 4.0F, 3.0F / 3.0F, size, -distance, -size, 2.0F / 4.0F, 2.0F / 3.0F);
-		renderSkyboxQuad(poseStack, tesselator, -distance, -size, size, 0.0F, 2.0F / 3.0F, -distance, -size, -size, 1.0F / 4.0F, 2.0F / 3.0F, -distance, size, -size, 1.0F / 4.0F, 1.0F / 3.0F, -distance, size, size, 0.0F, 1.0F / 3.0F);
-		renderSkyboxQuad(poseStack, tesselator, -size, -size, -distance, 1.0F / 4.0F, 2.0F / 3.0F, size, -size, -distance, 2.0F / 4.0F, 2.0F / 3.0F, size, size, -distance, 2.0F / 4.0F, 1.0F / 3.0F, -size, size, -distance, 1.0F / 4.0F, 1.0F / 3.0F);
-		renderSkyboxQuad(poseStack, tesselator, distance, -size, -size, 2.0F / 4.0F, 2.0F / 3.0F, distance, -size, size, 3.0F / 4.0F, 2.0F / 3.0F, distance, size, size, 3.0F / 4.0F, 1.0F / 3.0F, distance, size, -size, 2.0F / 4.0F, 1.0F / 3.0F);
-		renderSkyboxQuad(poseStack, tesselator, size, -size, distance, 3.0F / 4.0F, 2.0F / 3.0F, -size, -size, distance, 4.0F / 4.0F, 2.0F / 3.0F, -size, size, distance, 4.0F / 4.0F, 1.0F / 3.0F, size, size, distance, 3.0F / 4.0F, 1.0F / 3.0F);
-		RenderSystem.color4f(1, 1, 1, 1);
+		renderSkyboxQuad(tesselator, -size, distance, -size, 1.0F / 4.0F, 1.0F / 3.0F, size, distance, -size, 2.0F / 4.0F, 1.0F / 3.0F, size, distance, size, 2.0F / 4.0F, 0.0F, -size, distance, size, 1.0F / 4.0F, 0.0F);
+		renderSkyboxQuad(tesselator, -size, -distance, -size, 1.0F / 4.0F, 2.0F / 3.0F, -size, -distance, size, 1.0F / 4.0F, 3.0F / 3.0F, size, -distance, size, 2.0F / 4.0F, 3.0F / 3.0F, size, -distance, -size, 2.0F / 4.0F, 2.0F / 3.0F);
+		renderSkyboxQuad(tesselator, -distance, -size, size, 0.0F, 2.0F / 3.0F, -distance, -size, -size, 1.0F / 4.0F, 2.0F / 3.0F, -distance, size, -size, 1.0F / 4.0F, 1.0F / 3.0F, -distance, size, size, 0.0F, 1.0F / 3.0F);
+		renderSkyboxQuad(tesselator, -size, -size, -distance, 1.0F / 4.0F, 2.0F / 3.0F, size, -size, -distance, 2.0F / 4.0F, 2.0F / 3.0F, size, size, -distance, 2.0F / 4.0F, 1.0F / 3.0F, -size, size, -distance, 1.0F / 4.0F, 1.0F / 3.0F);
+		renderSkyboxQuad(tesselator, distance, -size, -size, 2.0F / 4.0F, 2.0F / 3.0F, distance, -size, size, 3.0F / 4.0F, 2.0F / 3.0F, distance, size, size, 3.0F / 4.0F, 1.0F / 3.0F, distance, size, -size, 2.0F / 4.0F, 1.0F / 3.0F);
+		renderSkyboxQuad(tesselator, size, -size, distance, 3.0F / 4.0F, 2.0F / 3.0F, -size, -size, distance, 4.0F / 4.0F, 2.0F / 3.0F, -size, size, distance, 4.0F / 4.0F, 1.0F / 3.0F, size, size, distance, 3.0F / 4.0F, 1.0F / 3.0F);
+		GlStateManager.color4f(1, 1, 1, 1);
 		GlStateManager.depthMask(true);
 		GlStateManager.disableBlend();
-		poseStack.pop();
+		GlStateManager.popMatrix();
 	}
 
-	private static void renderSkyboxQuad(MatrixStack poseStack, Tessellator tesselator, float x1, float y1, float z1, float u1, float v1, float x2, float y2, float z2, float u2, float v2, float x3, float y3, float z3,
+	private static void renderSkyboxQuad(Tessellator tesselator, float x1, float y1, float z1, float u1, float v1, float x2, float y2, float z2, float u2, float v2, float x3, float y3, float z3,
 			float u3, float v3, float x4, float y4, float z4, float u4, float v4) {
-		Matrix4f matrix = poseStack.getLast().getMatrix();
 		BufferBuilder buffer = tesselator.getBuffer();
 		buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
-		buffer.pos(matrix, x1, y1, z1).tex(u1, v1).endVertex();
-		buffer.pos(matrix, x2, y2, z2).tex(u2, v2).endVertex();
-		buffer.pos(matrix, x3, y3, z3).tex(u3, v3).endVertex();
-		buffer.pos(matrix, x4, y4, z4).tex(u4, v4).endVertex();
-		buffer.finishDrawing();
-		WorldVertexBufferUploader.draw(buffer);
+		buffer.pos(x1, y1, z1).tex(u1, v1).endVertex();
+		buffer.pos(x2, y2, z2).tex(u2, v2).endVertex();
+		buffer.pos(x3, y3, z3).tex(u3, v3).endVertex();
+		buffer.pos(x4, y4, z4).tex(u4, v4).endVertex();
+		tesselator.draw();
 	}
 
 }

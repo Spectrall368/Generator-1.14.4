@@ -34,8 +34,8 @@ package ${package}.mixin;
 @Mixin(WorldRenderer.class)
 public abstract class WorldRendererMixin {
 
-    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/profiler/IProfiler;endStartSection(Ljava/lang/String;)V", args = "ldc=fog"))
-    private void afterSky(MatrixStack poseStack, float partialTick, long finishNanoTime, boolean renderOutline, ActiveRenderInfo camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projection, CallbackInfo ci) {
-		${JavaModName}SkyboxRenderer.renderSky(poseStack, partialTick);
-    }
+	@Inject(method = "renderSky(F)V", at = @At("TAIL"))
+	private void afterSky(float partialTick, CallbackInfo ci) {
+		${JavaModName}SkyboxRenderer.renderSky(partialTick);
+	}
 }
