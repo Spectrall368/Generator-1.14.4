@@ -22,6 +22,7 @@ import_formatter:
     - net.minecraft
   priority_imports:
     Material: net.minecraft.block.material
+    Dynamic: com.mojang.datafixers
     Nullable: javax.annotation
     SoundEvent: net.minecraft.util
     Blocks: net.minecraft.block
