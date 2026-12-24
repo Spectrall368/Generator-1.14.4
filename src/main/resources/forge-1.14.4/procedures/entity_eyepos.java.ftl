@@ -1,0 +1,1 @@
+(${input$entity}.getEyePosition(1.0F))

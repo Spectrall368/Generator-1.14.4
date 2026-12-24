@@ -1,0 +1,1 @@
+(Ingredient.fromTag(ItemTags.getCollection().getOrCreate(new ResourceLocation("${field$tag?lower_case}"))))

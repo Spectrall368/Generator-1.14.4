@@ -168,6 +168,7 @@ public class ${name}Item extends ${data.toolType?replace("Spade", "Shovel")?repl
 	<@onRightClickedInAir data.onRightClickedInAir/>
 
 	<@commonMethods/>
+
 }
 <#elseif data.toolType=="Special">
 public class ${name}Item extends Item {
@@ -231,9 +232,9 @@ public class ${name}Item extends FishingRodItem {
 
 	<#if data.repairItems?has_content>
     	@Override public boolean getIsRepairable(ItemStack itemstack, ItemStack repairitem) {
-			return ${mappedMCItemsToIngredient(data.repairItems)}.test(repairitem);
-    	}
-    </#if>
+		return ${mappedMCItemsToIngredient(data.repairItems)}.test(repairitem);
+	}
+	</#if>
 
 	<#if data.enchantability != 1>
 	@Override public int getItemEnchantability(ItemStack itemstack) {
@@ -273,13 +274,24 @@ public class ${name}Item extends FishingRodItem {
 <#macro itemAttributeModifiers includeMeleeAttributes=false>
     <#assign slots = []>
     <#assign hasGlobal = false>
-    <#assign validModifiers = []>
-    <#list data.attributeModifiers as modifier>
-        <#if modifier.amount != 0>
-            <#assign validModifiers += [modifier]>
-            private static final UUID UUID_${validModifiers?size-1} = UUID.fromString("${w.getUUID(registryname + "_" + (validModifiers?size-1))}");
+    <#assign defaultModifiers = []>
+    <#assign otherModifiers = []>
 
-            <#assign eq = generator.map(modifier.equipmentSlot, "equipmentslots")>
+    <#if includeMeleeAttributes>
+        <#assign slots += ["EquipmentSlotType.MAINHAND"]>
+    </#if>
+
+    <#list data.attributeModifiers as modifier>
+            private static final UUID UUID_${modifier?index} = UUID.fromString("${w.getUUID(registryname + "_" + modifier?index)}");
+
+            <#if modifier.equipmentSlot.getUnmappedValue() == "default">
+                <#assign eq = "EquipmentSlotType.MAINHAND">
+                <#assign defaultModifiers += [modifier]>
+            <#else>
+                <#assign eq = modifier.equipmentSlot>
+                <#assign otherModifiers += [modifier]>
+            </#if>
+
             <#if eq?contains("()")>
                 <#assign hasGlobal = true>
             <#else>
@@ -287,25 +299,12 @@ public class ${name}Item extends FishingRodItem {
                     <#assign slots += [eq]>
                 </#if>
             </#if>
-        </#if>
     </#list>
 
-    <#assign validDamage = (data.damageVsEntity - 1) != 0 && (data.damageVsEntity - 1)?string != "-0">
-    <#assign validAtkSpeed = (data.attackSpeed - 4) != 0 && (data.attackSpeed - 4)?string != "-0">
-    <#assign hasMelee = includeMeleeAttributes && (validDamage || validAtkSpeed)>
-
-    <#if hasMelee>
-        <#if !slots?seq_contains("EquipmentSlotType.MAINHAND")>
-            <#assign slots += ["EquipmentSlotType.MAINHAND"]>
-        </#if>
-    </#if>
-
-    <#assign isSingleSlot = (slots?size == 1) && !hasGlobal>
-
-    <#if isSingleSlot>
-    <#assign singleEq = slots[0]>
-
     @Override public Multimap<String, AttributeModifier> getAttributeModifiers(EquipmentSlotType equipmentSlot, ItemStack stack) {
+    <#if slots?size == 1 && !hasGlobal>
+       <#assign singleEq = slots[0]>
+
         <#if !singleEq?contains("()")>
         if (<#if singleEq?contains(",")>Arrays.asList(${singleEq}).contains(equipmentSlot)<#else>equipmentSlot == ${singleEq}</#if>) {
         </#if>
@@ -313,17 +312,12 @@ public class ${name}Item extends FishingRodItem {
         ImmutableMultimap.Builder<String, AttributeModifier> builder = ImmutableMultimap.builder();
         builder.putAll(super.getAttributeModifiers(equipmentSlot, stack));
 
-        <#if hasMelee>
-            <#if validDamage>
+        <#if includeMeleeAttributes>
             builder.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Tool modifier", ${data.damageVsEntity - 1}, AttributeModifier.Operation.ADDITION));
-            </#if>
-
-            <#if validAtkSpeed>
             builder.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER, "Tool modifier", ${data.attackSpeed - 4}, AttributeModifier.Operation.ADDITION));
-            </#if>
         </#if>
 
-        <#list validModifiers as modifier>
+        <#list data.attributeModifiers as modifier>
         builder.put(${modifier.attribute}.getName(), new AttributeModifier(UUID_${modifier?index}, "Tool modifier", ${modifier.amount}, AttributeModifier.Operation.${getAttributeOperation(modifier.operation)}));
         </#list>
 
@@ -331,54 +325,53 @@ public class ${name}Item extends FishingRodItem {
 
         <#if !singleEq?contains("()")>
         }
+
         return super.getAttributeModifiers(equipmentSlot, stack);
         </#if>
     }
     <#else>
-        <#assign hasAnyModifier = (validModifiers?size > 0)>
-        <#if hasAnyModifier || hasMelee>
-        @Override public Multimap<String, AttributeModifier> getAttributeModifiers(EquipmentSlotType equipmentSlot, ItemStack stack) {
-            <#if hasGlobal>
+        <#assign sortedModifiers = defaultModifiers + (otherModifiers?sort_by("equipmentSlot"))>
+
+        <#if hasGlobal>
             ImmutableMultimap.Builder<String, AttributeModifier> builder = ImmutableMultimap.builder();
             builder.putAll(super.getAttributeModifiers(equipmentSlot, stack));
-            <#else>
+        <#else>
             Multimap<String, AttributeModifier> defaultModifiers = super.getAttributeModifiers(equipmentSlot, stack);
             ImmutableMultimap.Builder<String, AttributeModifier> builder = null;
-            </#if>
+        </#if>
 
-            <#if hasMelee>
-            if (equipmentSlot == EquipmentSlotType.MAINHAND) {
+        <#assign currentSlot = "">
+
+        <#if includeMeleeAttributes>
+        if (equipmentSlot == EquipmentSlotType.MAINHAND) {
                 <#if !hasGlobal>
                 builder = initializeBuilder(builder, defaultModifiers);
                 </#if>
 
-                <#if validDamage>
                 builder.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Tool modifier", ${data.damageVsEntity - 1}, AttributeModifier.Operation.ADDITION));
-                </#if>
-
-                <#if validAtkSpeed>
                 builder.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER, "Tool modifier", ${data.attackSpeed - 4}, AttributeModifier.Operation.ADDITION));
-                </#if>
-            }
-            </#if>
 
-            <#assign sortedModifiers = validModifiers?sort_by("equipmentSlot")>
-            <#assign currentSlot = "">
+                <#assign currentSlot = "EquipmentSlotType.MAINHAND">
+                <#assign prevIsGlobal = false>
+        </#if>
 
             <#list sortedModifiers as modifier>
-                <#assign eq = generator.map(modifier.equipmentSlot, "equipmentslots")>
+                <#if modifier.equipmentSlot.getUnmappedValue() == "default">
+                    <#assign eq = "EquipmentSlotType.MAINHAND">
+                <#else>
+                    <#assign eq = modifier.equipmentSlot>
+                </#if>
 
-                <#if modifier.equipmentSlot != currentSlot>
-
-                    <#if currentSlot != "" && !prevGlobal>
-                }
+                <#if currentSlot != eq>
+                    <#if currentSlot != "" && prevIsGlobal?? && !prevIsGlobal>
+                    }
                     </#if>
 
-                    <#assign currentSlot = modifier.equipmentSlot>
-                    <#assign prevGlobal = eq?contains("()")>
+                    <#assign prevIsGlobal = eq?contains("()")>
+                    <#assign currentSlot = eq>
 
-                    <#if !prevGlobal>
-                if (<#if eq?contains(",")>Arrays.asList(${eq}).contains(equipmentSlot)<#else>equipmentSlot == ${eq}</#if>) {
+                    <#if !prevIsGlobal>
+                    if (<#if eq?contains(",")>Arrays.asList(${eq}).contains(equipmentSlot)<#else>equipmentSlot == ${eq}</#if>) {
                     </#if>
 
                     <#if !hasGlobal>
@@ -386,11 +379,10 @@ public class ${name}Item extends FishingRodItem {
                     </#if>
 
                 </#if>
-
-                builder.put(${modifier.attribute}.getName(), new AttributeModifier(UUID_${validModifiers?seq_index_of(modifier)}, "Tool modifier", ${modifier.amount}, AttributeModifier.Operation.${getAttributeOperation(modifier.operation)}));
+                builder.put(${modifier.attribute}.getName(), new AttributeModifier(UUID_${data.attributeModifiers?seq_index_of(modifier)}, "Tool modifier", ${modifier.amount}, AttributeModifier.Operation.${getAttributeOperation(modifier.operation)}));
             </#list>
 
-            <#if currentSlot != "" && !prevGlobal>
+            <#if currentSlot != "" && !prevIsGlobal>
             }
             </#if>
 
@@ -411,7 +403,6 @@ public class ${name}Item extends FishingRodItem {
                 return builder;
             }
             </#if>
-        </#if>
     </#if>
 </#macro>
 <#macro commonMethods>
@@ -453,15 +444,6 @@ public class ${name}Item extends FishingRodItem {
 	<@hasGlow data.glowCondition/>
 </#macro>
 <#-- @formatter:on -->
-<#function getAttributeOperation operation>
- 	<#if operation == "ADD_VALUE">
- 		<#return "ADDITION">
- 	<#elseif operation == "ADD_MULTIPLIED_BASE">
- 		<#return "MULTIPLY_BASE">
- 	<#else>
- 		<#return "MULTIPLY_TOTAL">
- 	</#if>
-</#function>
 <#function removeFromList list value>
     <#local filteredList = []>
     <#list list as item>

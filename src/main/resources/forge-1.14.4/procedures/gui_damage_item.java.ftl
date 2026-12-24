@@ -1,3 +1,4 @@
+<#if w.hasElementsOfType("gui")>
 if(${input$entity} instanceof PlayerEntity && ((PlayerEntity) ${input$entity}).openContainer instanceof ${JavaModName}Menus.MenuAccessor) {
 	Slot _slot = ((${JavaModName}Menus.MenuAccessor) ((PlayerEntity) ${input$entity}).openContainer).getSlots().get(${opt.toInt(input$slotid)});
 	ItemStack stack = _slot.getStack();
@@ -11,3 +12,4 @@ if(${input$entity} instanceof PlayerEntity && ((PlayerEntity) ${input$entity}).o
 		((PlayerEntity) ${input$entity}).openContainer.detectAndSendChanges();
 	}
 }
+</#if>

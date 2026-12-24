@@ -72,18 +72,17 @@ package ${package}.client.renderer.block;
         	    		    break;
 					</#if>
 				}
-				<#if data.enablePitch>
-				if (facing != Direction.UP && facing != Direction.DOWN) {
-					switch (state.get(${name}Block.FACE)) {
-						case FLOOR: break;
-						case WALL:
-						    GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-						    break;
-						case CEILING:
-						    GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-						    break;
-					};
-				}
+				<#if data.enablePitch && (data.rotationMode == 1 || data.rotationMode == 3)>
+				switch (state.get(${name}Block.FACE)) {
+					case FLOOR:
+						break;
+					case WALL:
+						GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
+						break;
+					case CEILING:
+						GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
+						break;
+				};
 				</#if>
 			<#else>
         	    switch (state.get(${name}Block.AXIS)) {

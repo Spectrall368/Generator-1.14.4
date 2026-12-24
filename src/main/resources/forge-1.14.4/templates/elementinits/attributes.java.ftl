@@ -36,7 +36,7 @@ package ${package}.init;
 
 @Mod.EventBusSubscriber public class ${JavaModName}Attributes {
     <#list attributes as attribute>
-    public static final IAttribute ${attribute.getModElement().getRegistryNameUpper()} = new RangedAttribute(null, "${modid}.${attribute.getModElement().getRegistryName()}", ${attribute.defaultValue}, ${attribute.minValue}, ${attribute.maxValue}).setShouldWatch(true);
+    public static final IAttribute ${attribute.getModElement().getRegistryNameUpper()} = new RangedAttribute(null, "${modid}.${attribute.getModElement().getRegistryName()}", ${attribute.defaultValue}d, ${attribute.minValue}d, ${attribute.maxValue}d).setShouldWatch(true);
     </#list>
 
     @SubscribeEvent public static void onEntityConstruction(EntityEvent.EntityConstructing event) {

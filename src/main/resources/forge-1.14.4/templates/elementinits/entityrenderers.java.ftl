@@ -34,6 +34,7 @@
  */
 package ${package}.init;
 
+<#assign specialentities = w.getGElementsOfType("specialentity")>
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT) public class ${JavaModName}EntityRenderers {
 
 	@SubscribeEvent public static void render(FMLClientSetupEvent event) {
@@ -52,9 +53,9 @@ package ${package}.init;
 		</#if>
 	</#list>
 
-		<#if w.getGElementsOfType("specialentity")?size != 0>
-			RenderingRegistry.registerEntityRenderingHandler(${JavaModName}Boat.class, ${JavaModName}BoatRenderer::new);
-		</#if>
+	<#if specialentities?size != 0>
+	    RenderingRegistry.registerEntityRenderingHandler(${JavaModName}Boat.class, ${JavaModName}BoatRenderer::new);
+	</#if>
 	}
 }
 <#-- @formatter:on -->

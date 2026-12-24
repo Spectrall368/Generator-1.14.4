@@ -22,10 +22,8 @@ CreateWorld: CreateWorldScreen
 CustomizeSkin: CustomizeSkinScreen
 DatapackFailure: ErrorScreen
 Death: DeathScreen
-Demo: DemoScreen
 DirtMessage: DirtMessageScreen
 Disconnected: DisconnectedScreen
-DownloadTerrain: DownloadTerrainScreen
 EditBook: EditBookScreen
 EditMinecartCommandBlock: EditMinecartCommandBlockScreen
 EditSign: EditSignScreen

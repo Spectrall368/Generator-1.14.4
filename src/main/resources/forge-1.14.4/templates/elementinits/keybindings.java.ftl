@@ -1,7 +1,7 @@
 <#--
  # MCreator (https://mcreator.net/)
  # Copyright (C) 2012-2020, Pylo
- # Copyright (C) 2020-2023, Pylo, opensource contributors
+ # Copyright (C) 2020-2024, Pylo, opensource contributors
  #
  # This program is free software: you can redistribute it and/or modify
  # it under the terms of the GNU General Public License as published by
@@ -41,11 +41,11 @@ package ${package}.init;
 	public static final KeyBinding ${keybind.getModElement().getRegistryNameUpper()} = new KeyBinding(
 			"key.${modid}.${keybind.getModElement().getRegistryName()}",
 			<#if keybind.triggerKey?starts_with("MOUSE")>
-				InputMappings.Type.MOUSE, GLFW.GLFW_${generator.map(keybind.triggerKey, "keybuttons")},
+				InputMappings.Type.MOUSE, GLFW.GLFW_${keybind.triggerKey},
 			<#else>
-				GLFW.GLFW_KEY_${generator.map(keybind.triggerKey, "keybuttons")},
+				GLFW.GLFW_KEY_${keybind.triggerKey},
 			</#if>
-			"key.categories.${keybind.keyBindingCategoryKey}");
+			"key.category.${modid}.${keybind.keyBindingCategoryKey}");
     </#list>
 
 	<#list keybinds as keybind>

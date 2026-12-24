@@ -31,6 +31,12 @@ templates:
 global_templates:
   - template: elementinits/dimensions.java.ftl
     name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameDimensions.java"
+  - template: dimension/skybox.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/client/@JavaModNameSkyboxRenderer.java"
+    condition: "${w.getGElementsOfType('dimension')?filter(e -> e.enableCustomSkyboxTextures || e.enableCustomSunMoonTextures)?size != 0}"
+  - template: dimension/skybox_mixin.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/mixin/WorldRendererMixin.java"
+    condition: "${w.getGElementsOfType('dimension')?filter(e -> e.enableCustomSkyboxTextures || e.enableCustomSunMoonTextures)?size != 0}"
 
 tags:
   - tag: BLOCKS:minecraft:overworld_carver_replaceables

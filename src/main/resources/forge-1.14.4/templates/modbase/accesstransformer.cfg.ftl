@@ -15,8 +15,8 @@ public net.minecraft.entity.projectile.AbstractArrowEntity field_70257_an # tick
 public net.minecraft.village.PointOfInterestType func_221052_a(Lnet/minecraft/village/PointOfInterestType;)Lnet/minecraft/village/PointOfInterestType; #registerBlockStates
 </#if>
 
-<#if w.getGElementsOfType('block')?filter(e -> e.isSign())?size != 0>
-public-f net.minecraft.tileentity.TileEntityType field_223046_I # validBlocks
+<#if w.hasElementsOfType("armor")>
+public net.minecraft.item.ArmorItem field_185084_n # ARMOR_MODIFIERS
 </#if>
 
 # Start of user code block custom ATs

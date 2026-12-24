@@ -36,8 +36,8 @@ public class ${name}Block extends FlowingFluidBlock {
 	public ${name}Block() {
 		super(() -> (FlowingFluid) ${JavaModName}Fluids.${REGISTRYNAME}.get(),
 			Block.Properties.create(Material.${data.type}
-			<#if generator.map(data.colorOnMap, "mapcolors") != "DEFAULT">
-			, MaterialColor.${generator.map(data.colorOnMap, "mapcolors")}
+			<#if (data.colorOnMap!"DEFAULT") != "DEFAULT">
+			, MaterialColor.${data.colorOnMap}
 			</#if>)
 			.hardnessAndResistance(${data.resistance}f)
 			<#if data.luminance != 0>.lightValue(${data.luminance})</#if>
