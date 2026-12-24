@@ -1,6 +1,7 @@
 plugins {
     id 'eclipse'
     id 'net.minecraftforge.gradle' version '[6.0.54,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = '1.0'
@@ -44,6 +45,13 @@ minecraft {
     }
 }
 
+mixin {
+    if (file("src/main/resources/${modid}.mixins.json").exists()) {
+        add sourceSets.main, "${modid}.refmap.json"
+        config "${modid}.mixins.json"
+    }
+}
+
 if (file("src/main/resources/${modid}.mixins.json").exists()) {
     tasks.jar {
         manifest {
@@ -54,6 +62,8 @@ if (file("src/main/resources/${modid}.mixins.json").exists()) {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:${generator.getGeneratorMinecraftVersion()}-${generator.getGeneratorBuildFileVersion()}'
+    implementation 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 tasks.withType(JavaCompile).configureEach {
