@@ -123,6 +123,7 @@ public class ${name}Feature extends ${defFeature} {
 		        DimensionType.THE_END
 		    </#if>
 	);
+	</#if>
 
 	<#if featuretype == "feature_simple_block" || (data.hasPlacedFeature() && ((spawnBiomes?has_content && isDimensionTag) || data.hasGenerationConditions() || (allHardcodedElements?size > 0)))>
         <#if (placementCounts?size > 0)>
