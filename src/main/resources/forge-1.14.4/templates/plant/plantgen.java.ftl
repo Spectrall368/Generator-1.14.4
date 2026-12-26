@@ -32,13 +32,14 @@
 <#include "../procedures.java.ftl">
 <#include "../mcitems.ftl">
 package ${package}.world.features.plants;
-<#assign cond = false>
-<#if data.restrictionBiomes?has_content>
-	<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-	    <#assign biomeName = fixNamespace(restrictionBiome)>
-        <#if biomeName == "#minecraft:is_overworld" || biomeName == "#minecraft:is_nether" || biomeName == "#minecraft:is_end">
-			<#assign cond = true>
-			 <#break>
+<#assign isDimensionTag = false>
+<#assign spawnBiomes = w.filterBrokenReferences(data.restrictionBiomes)>
+<#if spawnBiomes?has_content>
+	<#list spawnBiomes as spawnBiome>
+        <#if spawnBiome == "#minecraft:is_overworld" || spawnBiome == "#minecraft:is_nether" || spawnBiome == "#minecraft:is_end">
+			<#assign isDimensionTag = true>
+			<#assign dimensionTag = spawnBiome>
+			<#break>
 		</#if>
 	</#list>
 </#if>
@@ -73,7 +74,7 @@ public class ${name}Feature extends Feature<NoFeatureConfig> {
 	}
 
 	@Override public boolean place(IWorld world, ChunkGenerator generator, Random random, BlockPos pos, NoFeatureConfig config) {
-	    <#if data.restrictionBiomes?has_content && cond>
+	    <#if spawnBiomes?has_content && isDimensionTag>
 		if (!generate_dimensions.contains(world.getDimension().getType()))
 			return false;
 	    </#if>
@@ -127,77 +128,70 @@ public class ${name}Feature extends Feature<NoFeatureConfig> {
 	}
 
 	public static final Set<ResourceLocation> GENERATE_BIOMES =
-	<#if data.restrictionBiomes?has_content && !cond>
+	<#if spawnBiomes?has_content && !isDimensionTag>
 	ImmutableSet.of(
-		<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-		    <#assign expandedBiomes = expandBiomeTag(restrictionBiome)>
-		    <#list expandedBiomes as expandedBiome>
-			new ResourceLocation("${expandedBiome}")<#sep>,
-		    </#list><#sep>,
+		<#list spawnBiomes as spawnBiome>
+		    <#assign expandedBiomes = expandBiomeTag(spawnBiome)>
+		    <#if expandedBiomes?has_content>
+                <#list expandedBiomes as expandedBiome>
+                new ResourceLocation("${expandedBiome}")<#sep>,
+                </#list><#sep>,
+		    </#if>
         </#list>
 	)
 	<#else>
 	null
 	</#if>;
 
-	<#if data.restrictionBiomes?has_content && cond>
+	<#if spawnBiomes?has_content && isDimensionTag>
 	private final Set<DimensionType> generate_dimensions = ImmutableSet.of(
-			<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-	        <#assign biomeName = fixNamespace(restrictionBiome)>
-			<#if biomeName == "#minecraft:is_overworld">
-				DimensionType.OVERWORLD
-			<#elseif biomeName == "#minecraft:is_nether">
-				DimensionType.THE_NETHER
-			<#else>
-				DimensionType.THE_END
-			</#if><#sep>,
-		</#list>
+		    <#if dimensionTag == "#minecraft:is_overworld">
+		        DimensionType.OVERWORLD
+		    <#elseif dimensionTag == "#minecraft:is_nether">
+		        DimensionType.THE_NETHER
+		    <#else>
+		        DimensionType.THE_END
+		    </#if>
 	);
 	</#if>
 }
 <#-- @formatter:on -->
-<#function expandBiomeTag biomeTag>
+<#function expandBiomeTag biomeTag visitedTags=[]>
     <#local result = []>
 
-    <#if biomeTag?contains("#")>
-        <#local biomeName = fixNamespace(biomeTag)>
-        <#local tagKey = "BIOMES:" + biomeName?substring(1)>
-
+    <#if biomeTag?starts_with("#")>
+        <#if visitedTags?seq_contains(biomeTag)>
+            <#return result>
+        </#if>
+        <#local nextVisited = visitedTags + [biomeTag]>
         <#local tagFound = false>
-        <#list w.getWorkspace().getTagElements()?keys as tagElement>
-            <#if tagElement.toString().replace("mod:", modid + ":") == tagKey>
-                <#local tagFound = true>
-                <#local biomeValues = w.getWorkspace().getTagElements().get(tagElement)>
-                <#list biomeValues as biomeValue>
-                    <#if biomeValue?starts_with("#")>
-                        <#local expandedSubValues = expandBiomeTag(biomeValue?replace("mod:", modid + ":"))>
-                        <#list expandedSubValues as expandedSubValue>
-                            <#local result = result + [expandedSubValue]>
-                        </#list>
-                    <#else>
-                        <#local result = result + [generator.map(biomeValue, "biomes")]>
-                    </#if>
-                </#list>
-                <#break>
+
+        <#local tagElements = w.getWorkspace().getTagElements()>
+        <#list tagElements.keySet() as rawKey>
+            <#if rawKey.type().name() == "BIOMES">
+                <#local currentTag = "#" + (rawKey.resourcePath()?contains(":")?then("", "minecraft:")) + rawKey.resourcePath()>
+                <#if currentTag == biomeTag>
+                    <#local tagFound = true>
+                    <#local biomeEntries = tagElements.get(rawKey)>
+                    <#list biomeEntries as entry>
+                        <#local entryName = entry.name()>
+                        <#if entryName?starts_with("#")>
+                            <#local result = result + expandBiomeTag(entryName, nextVisited)>
+                        <#else>
+                            <#local result = result + [generator.map(entryName, "biomes")]>
+                        </#if>
+                    </#list>
+                    <#break>
+                </#if>
             </#if>
         </#list>
 
         <#if !tagFound>
-            <#local result = result + [biomeName?substring(1)]>
+            <#local result = result + [biomeTag?remove_beginning("#")]>
         </#if>
     <#else>
         <#local result = result + [biomeTag]>
     </#if>
 
     <#return result>
-</#function>
-<#function fixNamespace input>
-    <#assign noHash = input?starts_with("#")?then(input?substring(1), input)/>
-
-    <#if noHash?contains(":")>
-        <#return input>
-    <#else>
-        <#assign result = "minecraft:" + noHash />
-        <#return input?starts_with("#")?then("#" + result, result)/>
-    </#if>
 </#function>
