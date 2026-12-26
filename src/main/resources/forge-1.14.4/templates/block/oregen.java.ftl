@@ -50,13 +50,13 @@ package ${package}.world.features.ores;
 	<#assign averageHeight = (maxGenerateHeight + minGenerateHeight) / 2>
 	<#assign averageHeight = averageHeight?int>
 </#if>
-<#assign cond = false>
-<#if data.restrictionBiomes?has_content>
-	<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-	    <#assign biomeName = fixNamespace(restrictionBiome)>
-        <#if biomeName == "#minecraft:is_overworld" || biomeName == "#minecraft:is_nether" || biomeName == "#minecraft:is_end">
-			<#assign cond = true>
-			 <#break>
+<#assign isDimensionTag = false>
+<#assign spawnBiomes = w.filterBrokenReferences(data.restrictionBiomes)>
+<#if spawnBiomes?has_content>
+	<#list spawnBiomes as spawnBiome>
+        <#if spawnBiome == "#minecraft:is_overworld" || spawnBiome == "#minecraft:is_nether" || spawnBiome == "#minecraft:is_end">
+			<#assign dimensionTag = spawnBiome>
+			<#break>
 		</#if>
 	</#list>
 </#if>
@@ -88,10 +88,10 @@ public class ${name}Feature extends OreFeature {
 	}
 
 	public static final Set<ResourceLocation> GENERATE_BIOMES =
-	<#if data.restrictionBiomes?has_content && !cond>
+	<#if spawnBiomes?has_content && !isDimensionTag>
 	ImmutableSet.of(
-		<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-		    <#assign expandedBiomes = expandBiomeTag(restrictionBiome)>
+		<#list spawnBiomes as spawnBiome>
+		    <#assign expandedBiomes = expandBiomeTag(spawnBiome)>
 		    <#list expandedBiomes as expandedBiome>
 			new ResourceLocation("${expandedBiome}")<#sep>,
 		    </#list><#sep>,
@@ -101,18 +101,15 @@ public class ${name}Feature extends OreFeature {
 	null
 	</#if>;
 
-	<#if data.restrictionBiomes?has_content && cond>
+	<#if spawnBiomes?has_content && isDimensionTag>
 	private final Set<DimensionType> generate_dimensions = ImmutableSet.of(
-			<#list w.filterBrokenReferences(data.restrictionBiomes) as restrictionBiome>
-	        <#assign biomeName = fixNamespace(restrictionBiome)>
-			<#if biomeName == "#minecraft:is_overworld">
-				DimensionType.OVERWORLD
-			<#elseif biomeName == "#minecraft:is_nether">
-				DimensionType.THE_NETHER
-			<#else>
-				DimensionType.THE_END
-			</#if><#sep>,
-		</#list>
+		    <#if dimensionTag == "#minecraft:is_overworld">
+		        DimensionType.OVERWORLD
+		    <#elseif dimensionTag == "#minecraft:is_nether">
+		        DimensionType.THE_NETHER
+		    <#else>
+		        DimensionType.THE_END
+		    </#if>
 	);
 
 	@Override public boolean place(IWorld world, ChunkGenerator generator, Random random, BlockPos pos, OreFeatureConfig config) {
