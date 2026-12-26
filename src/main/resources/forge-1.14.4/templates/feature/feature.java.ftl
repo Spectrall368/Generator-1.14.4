@@ -124,7 +124,7 @@ public class ${name}Feature extends ${defFeature} {
 		    </#if>
 	);
 
-	<#if featuretype == "feature_simple_block" || (data.hasPlacedFeature() && ((data.restrictionBiomes?has_content && cond) || data.hasGenerationConditions() || (allHardcodedElements?size > 0)))>
+	<#if featuretype == "feature_simple_block" || (data.hasPlacedFeature() && ((spawnBiomes?has_content && isDimensionTag) || data.hasGenerationConditions() || (allHardcodedElements?size > 0)))>
         <#if (placementCounts?size > 0)>
             @Override public boolean place(IWorld world, ChunkGenerator generator, Random random, BlockPos origin, ${configuration} config) {
                 boolean placed = false;
