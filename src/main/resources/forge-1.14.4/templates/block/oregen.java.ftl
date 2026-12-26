@@ -93,9 +93,11 @@ public class ${name}Feature extends OreFeature {
 	ImmutableSet.of(
 		<#list spawnBiomes as spawnBiome>
 		    <#assign expandedBiomes = expandBiomeTag(spawnBiome)>
-		    <#list expandedBiomes as expandedBiome>
-			new ResourceLocation("${expandedBiome}")<#sep>,
-		    </#list><#sep>,
+		    <#if expandedBiomes?has_content>
+                <#list expandedBiomes as expandedBiome>
+                new ResourceLocation("${expandedBiome}")<#sep>,
+                </#list><#sep>,
+		    </#if>
         </#list>
 	)
 	<#else>
@@ -130,18 +132,20 @@ public class ${name}Feature extends OreFeature {
             <#return result>
         </#if>
         <#local nextVisited = visitedTags + [biomeTag]>
+        <#local tagFound = false>
 
         <#local tagElements = w.getWorkspace().getTagElements()>
         <#list tagElements.keySet() as rawKey>
             <#if rawKey.type().name() == "BIOMES">
                 <#local currentTag = "#" + (rawKey.resourcePath()?contains(":")?then("", "minecraft:")) + rawKey.resourcePath()>
                 <#if currentTag == biomeTag>
+                    <#local tagFound = true>
                     <#local biomeEntries = tagElements.get(rawKey)>
                     <#list biomeEntries as entry>
                         <#local entryName = entry.name()>
                         <#if entryName?starts_with("#")>
                             <#local result = result + expandBiomeTag(entryName, nextVisited)>
-                        <#elseif !entryName?starts_with("CUSTOM:") || w.getWorkspace().containsModElement(entryName?remove_beginning("CUSTOM:"))>
+                        <#else>
                             <#local result = result + [generator.map(entryName, "biomes")]>
                         </#if>
                     </#list>
@@ -149,6 +153,10 @@ public class ${name}Feature extends OreFeature {
                 </#if>
             </#if>
         </#list>
+
+        <#if !tagFound>
+            <#local result = result + [biomeTag?remove_beginning("#")]>
+        </#if>
     <#else>
         <#local result = result + [biomeTag]>
     </#if>
