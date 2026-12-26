@@ -56,7 +56,7 @@ public class ${name}Entity extends ${extendsClass}Entity <#if interfaces?size gt
 	<#if data.spawnThisMob>
         <#assign spawnBiomes = w.filterBrokenReferences(data.restrictionBiomes)>
         private static final Set<ResourceLocation> SPAWN_BIOMES =
-        <#if spawnBiomes?has_content && !isDimensionTag>
+        <#if spawnBiomes?has_content>
         ImmutableSet.of(
             <#list spawnBiomes as spawnBiome>
                 <#assign expandedBiomes = expandBiomeTag(spawnBiome)>
